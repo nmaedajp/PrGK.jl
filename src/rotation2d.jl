@@ -1,17 +1,21 @@
 # coded by chatGPT on 2025/09/02
+# arranged by N.Maeda on 2025/09/02
+# modified by N.Maeda on 2026/12/19
 # """
-#     rot2d(x, y, theta; deg=true, about=(0.0, 0.0), convention=:axes)
+#     rot2d(x, y, theta; deg=true, center=(0.0, 0.0), convention=:axes)
 
 # 2次元点 (x, y) の座標を回転変換して返します。
 
 # # キーワード引数
 # - `theta::Real` : 回転角。`deg=false` ならラジアン、`deg=true` なら度。
 # - `deg::Bool=true` : 角度がラジアンなら `false`。
-# - `about::Tuple{<:Real,<:Real}=(0.0, 0.0)` : 回転中心 (cx, cy)。
+# - `center::Tuple{<:Real,<:Real}=(0.0, 0.0)` : 回転中心 (cx, cy)。
 # - `convention::Symbol=:axes` :
 #     - `:axes`  … 座標軸を θ だけ反時計回りに回す（受動変換）。同一点の新座標を返す。
+#     -            center が (0, 0) でない場合は，center を原点に平行移動してから回転し，centerを原点とする．
 #     - `:point` … 点を θ だけ反時計回りに回す（能動変換）。
-
+#     -            center が (0, 0) でない場合は，回転してから，(0, 0) を center にするように平行移動する．
+#
 # # 戻り値
 # - `(xnew, ynew)` のタプル（Float64）
 
@@ -27,15 +31,23 @@ function rot2d(x::Real, y::Real, theta::Real;
     ang = convention === :axes  ? -θ :
           convention === :point ?  θ :
           throw(ArgumentError("convention must be :axes or :point"))
-
-    cx, cy = center
-    X = x - cx
-    Y = y - cy
-
-    c = cos(ang); s = sin(ang)
-    xnew =  c*X - s*Y 
-    ynew =  s*X + c*Y 
-    return xnew, ynew
+    if convention === :axes
+        cx, cy = center
+        X = x - cx
+        Y = y - cy
+        c = cos(ang); s = sin(ang)
+        xnew =  c*X - s*Y 
+        ynew =  s*X + c*Y 
+        return xnew, ynew
+    else
+        cx, cy = center
+        X = x
+        Y = y
+        c = cos(ang); s = sin(ang)
+        xnew =  c*X - s*Y + cx
+        ynew =  s*X + c*Y + cy
+        return xnew, ynew
+    end
 end
 
 # # 例1: 座標軸を +90° 回転（受動変換）
